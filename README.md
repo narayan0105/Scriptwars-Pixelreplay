@@ -1,4 +1,4 @@
-# PixelReplay — SCRIPT WARS 2026
+<img width="1917" height="967" alt="Screenshot 2026-12-20 214426" src="https://github.com/user-attachments/assets/8ff4d8a1-43f3-41b1-8265-541bc12efaf8" /># PixelReplay — SCRIPT WARS 2026
 
 A 16×16 DOM-grid pixel art studio built with pure Vanilla HTML, CSS, and JavaScript for **Script Wars 2026 (Task #02)**. Features click-and-drag painting, a stroke-based branching Undo/Redo stack, a Flood Fill (Bucket) tool, and an animated Time-Lapse Replay that redraws your artwork stroke by stroke—no HTML5 Canvas, frameworks, or external drawing libraries.
 
@@ -7,25 +7,28 @@ A 16×16 DOM-grid pixel art studio built with pure Vanilla HTML, CSS, and JavaSc
 
 ## Demo Video
 
-[https://github.com/user-attachments/assets/c17ab239-aed1-4252-b943-932bd7ef1e42](https://github.com/user-attachments/assets/c17ab239-aed1-4252-b943-932bd7ef1e42)
+https://github.com/user-attachments/assets/e6c7e425-0a51-4735-9bfa-ea9d2c941ddf
+
+Uploading pixel.mp4…
+
 
 ## Screenshots
 
 ### 1. Landing View & Empty 16×16 Grid
 Clean workspace featuring the 16×16 CSS Grid canvas, Brush / Eraser / Bucket tools, 12-color preset palette, custom color picker, and History controls.
-<img width="1917" height="967" alt="Screenshot 2026-12-20 214426" src="[https://github.com/user-attachments/assets/70112d70-8c02-4922-8bba-1aff32bddd78](https://github.com/user-attachments/assets/70112d70-8c02-4922-8bba-1aff32bddd78)" />
+<img width="1917" height="967" alt="Screenshot 2026-12-20 214426" src="https://github.com/user-attachments/assets/82a9e039-a7fc-4db6-8540-7941df5f6eec" />
 
 ### 2. Painting & Stroke History
 Drawing on the grid with live pixel count (`4 / 256 PIXELS`), action counter (`4 ACTIONS`), active Undo button, and the Time-Lapse Replay panel.
-<img width="1917" height="967" alt="Screenshot 2026-12-20 214451" src="[https://github.com/user-attachments/assets/5c243c77-11ea-454d-a580-ab53ac77b769](https://github.com/user-attachments/assets/5c243c77-11ea-454d-a580-ab53ac77b769)" />
+<img width="1917" height="967" alt="Screenshot 2026-12-20 214451" src="https://github.com/user-attachments/assets/5b2d006b-df51-448a-87a3-6f4fa4ea9c50" />
 
 ### 3. Flood Fill (Bucket) Tool
 Using the optional **Bucket (Flood Fill)** tool to fill connected regions cleanly while respecting existing painted pixels (`256 / 256 PIXELS`).
-<img width="1917" height="970" alt="Screenshot 2026-12-20 214512" src="[https://github.com/user-attachments/assets/7368fd74-13e2-4724-bee6-e286f0ecf0b1](https://github.com/user-attachments/assets/7368fd74-13e2-4724-bee6-e286f0ecf0b1)" />
+<img width="1917" height="970" alt="Screenshot 2026-12-20 214512" src="https://github.com/user-attachments/assets/75ce30e4-a0ec-4839-a287-dcfec6a0a5c8" />
 
 ### 4. Clear Board & Persistence State
 Resetting the canvas cleanly with **Clear Board** (`0 / 256 PIXELS`, `0 ACTIONS`, `ALL CHANGES SAVED`), persisted automatically to `localStorage`.
-<img width="1915" height="975" alt="Screenshot 2026-12-20 214534" src="[https://github.com/user-attachments/assets/35a3723f-7ebb-4f10-8d67-536c943143d6](https://github.com/user-attachments/assets/35a3723f-7ebb-4f10-8d67-536c943143d6)" />
+<img width="1915" height="975" alt="Screenshot 2026-12-20 214534" src="https://github.com/user-attachments/assets/c30727c4-fc6b-433f-ba6a-f76ced56847f" />
 
 ## Run Locally
 Open `index.html` in any modern web browser, or run with VS Code Live Server. No build tools or dependencies are required.
