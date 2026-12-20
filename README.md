@@ -2,7 +2,7 @@
 
 A 16×16 DOM-grid pixel art studio built with pure Vanilla HTML, CSS, and JavaScript for **Script Wars 2026 (Task #02)**. Features click-and-drag painting, a stroke-based branching Undo/Redo stack, a Flood Fill (Bucket) tool, and an animated Time-Lapse Replay that redraws your artwork stroke by stroke—no HTML5 Canvas, frameworks, or external drawing libraries.
 
-**Live Demo:** [Paste your live Vercel / GitHub Pages URL here]  
+**Live Demo:** https://scriptwars-pixelreplay-dun.vercel.app/ 
 **Repository:** (https://github.com/narayan0105/Scriptwars-Pixelreplay/)
 
 ## Demo Video
