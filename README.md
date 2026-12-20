@@ -1,4 +1,4 @@
-<img width="1917" height="967" alt="Screenshot 2026-12-20 214426" src="https://github.com/user-attachments/assets/8ff4d8a1-43f3-41b1-8265-541bc12efaf8" /># PixelReplay — SCRIPT WARS 2026
+# PixelReplay — SCRIPT WARS 2026
 
 A 16×16 DOM-grid pixel art studio built with pure Vanilla HTML, CSS, and JavaScript for **Script Wars 2026 (Task #02)**. Features click-and-drag painting, a stroke-based branching Undo/Redo stack, a Flood Fill (Bucket) tool, and an animated Time-Lapse Replay that redraws your artwork stroke by stroke—no HTML5 Canvas, frameworks, or external drawing libraries.
 
