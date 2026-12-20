@@ -1,0 +1,42 @@
+(() => {
+"use strict";
+const SIZE=16,TOTAL=256,BLANK="#f4f4f1",KEY="pixelreplay_project_v1";
+const $=id=>document.getElementById(id),grid=$("pixelGrid");
+let board=Array(TOTAL).fill(BLANK),selectedColor="#111827",activeTool="brush";
+let undoStack=[],redoStack=[],replayLog=[],drawing=false,currentStroke=null,visited=new Set();
+let replaying=false,replayTimer=null,replayToken=0,replaySpeed=1,replayActions=[],replayStep=0;
+const frag=document.createDocumentFragment();
+for(let i=0;i<TOTAL;i++){const c=document.createElement("div");c.className="pixel";c.dataset.index=i;c.setAttribute("role","gridcell");frag.append(c)}grid.append(frag);
+function renderCell(i){grid.children[i].style.backgroundColor=board[i]}
+function renderBoard(){for(let i=0;i<TOTAL;i++)renderCell(i);updateCount()}
+function updateCount(){$("pixelCount").textContent=board.filter(c=>c!==BLANK).length}
+function controls(){$("undoBtn").disabled=replaying||!undoStack.length;$("redoBtn").disabled=replaying||!redoStack.length;$("clearBtn").disabled=replaying;$("historyStatus").textContent=`${undoStack.length} ACTION${undoStack.length===1?"":"S"}`;$("replayBtn").disabled=replaying||!replayLog.length;grid.classList.toggle("disabled",replaying)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({version:1,board,undoStack,redoStack,replayLog,selectedColor,activeTool}));$("saveStatus").textContent="ALL CHANGES SAVED"}catch(e){$("saveStatus").textContent="SAVE FAILED";console.error(e)}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.version===1&&Array.isArray(s.board)&&s.board.length===TOTAL){board=s.board;undoStack=Array.isArray(s.undoStack)?s.undoStack:[];redoStack=Array.isArray(s.redoStack)?s.redoStack:[];replayLog=Array.isArray(s.replayLog)?s.replayLog:[];selectedColor=s.selectedColor||selectedColor;activeTool=["brush","eraser","bucket"].includes(s.activeTool)?s.activeTool:"brush"}}catch(e){console.warn("Could not load saved project",e)}renderBoard();setTool(activeTool,false);setColor(selectedColor,false);controls()}
+function setTool(t,doSave=true){activeTool=t;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));$("toolStatus").innerHTML=`<i></i> ${t.toUpperCase()} READY`;if(doSave)save()}
+function setColor(c,doSave=true){selectedColor=c;document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color.toLowerCase()===c.toLowerCase()));$("customColor").value=c;$("activeColorDot").style.background=c;$("activeColorText").textContent=c.toUpperCase();if(doSave)save()}
+function paintColor(){return activeTool==="eraser"?BLANK:selectedColor}
+function eventCell(e){const c=e.target.closest(".pixel");return c&&grid.contains(c)?c:null}
+function paint(i){if(!currentStroke||visited.has(i))return;visited.add(i);const oldColor=board[i],newColor=paintColor();if(oldColor===newColor)return;currentStroke.changes.push({index:i,oldColor,newColor});board[i]=newColor;renderCell(i);updateCount()}
+function finishStroke(){if(!drawing)return;drawing=false;if(currentStroke?.changes.length){const action={type:"stroke",changes:currentStroke.changes};undoStack.push(action);redoStack=[];replayLog.push(action);save()}currentStroke=null;visited.clear();controls()}
+grid.addEventListener("pointerdown",e=>{if(replaying||e.button!==0)return;const cell=eventCell(e);if(!cell)return;e.preventDefault();const i=Number(cell.dataset.index);if(activeTool==="bucket"){flood(i,paintColor());return}drawing=true;currentStroke={type:"stroke",changes:[]};visited=new Set();try{grid.setPointerCapture(e.pointerId)}catch{}paint(i)});
+grid.addEventListener("pointermove",e=>{if(!drawing||replaying)return;const c=eventCell(e);if(c)paint(Number(c.dataset.index))});
+grid.addEventListener("pointerup",finishStroke);grid.addEventListener("pointercancel",finishStroke);window.addEventListener("pointerup",finishStroke);window.addEventListener("blur",finishStroke);
+function flood(start,color){const original=board[start];if(original===color)return;const q=[start],seen=new Set([start]),changes=[];while(q.length){const i=q.shift();if(board[i]!==original)continue;changes.push({index:i,oldColor:original,newColor:color});board[i]=color;const r=Math.floor(i/SIZE),c=i%SIZE,ns=[];if(r)ns.push(i-SIZE);if(r<SIZE-1)ns.push(i+SIZE);if(c)ns.push(i-1);if(c<SIZE-1)ns.push(i+1);for(const n of ns)if(!seen.has(n)&&board[n]===original){seen.add(n);q.push(n)}}if(changes.length){const a={type:"stroke",changes};undoStack.push(a);redoStack=[];replayLog.push(a);renderBoard();save();controls()}}
+function apply(a,dir){const changes=dir==="undo"?[...a.changes].reverse():a.changes;for(const c of changes){board[c.index]=dir==="undo"?c.oldColor:c.newColor;renderCell(c.index)}updateCount()}
+function undo(){if(replaying||!undoStack.length)return;const a=undoStack.pop();apply(a,"undo");redoStack.push(a);const i=replayLog.lastIndexOf(a);if(i!==-1)replayLog.splice(i,1);save();controls()}
+function redo(){if(replaying||!redoStack.length)return;const a=redoStack.pop();apply(a,"redo");undoStack.push(a);replayLog.push(a);save();controls()}
+$("undoBtn").addEventListener("click",undo);$("redoBtn").addEventListener("click",redo);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo()}else if(!e.ctrlKey&&!e.metaKey&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){const k=e.key.toLowerCase();if(k==="b")setTool("brush");if(k==="e")setTool("eraser");if(k==="g")setTool("bucket")}});
+document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{if(!replaying)setTool(b.dataset.tool)}));
+document.querySelectorAll(".swatch").forEach(b=>b.addEventListener("click",()=>{if(!replaying)setColor(b.dataset.color)}));
+$("customColor").addEventListener("input",e=>{if(!replaying)setColor(e.target.value)});
+function stopReplay(restore=true){if(!replaying)return;replaying=false;replayToken++;if(replayTimer!==null)clearTimeout(replayTimer);replayTimer=null;if(restore)renderBoard();$("replayLabel").textContent="REPLAY STOPPED";$("stopReplayBtn").hidden=true;$("replayBtn").hidden=false;controls()}
+function schedule(token){if(!replaying||token!==replayToken)return;if(replayStep>=replayActions.length){replaying=false;replayTimer=null;$("replayProgress").style.width="100%";$("replayPercent").textContent="100%";$("replayLabel").textContent="REPLAY COMPLETE";$("stopReplayBtn").hidden=true;$("replayBtn").hidden=false;controls();return}
+const action=replayActions[replayStep];let p=0;function nextPixel(){if(!replaying||token!==replayToken)return;if(p<action.changes.length){const c=action.changes[p++];board[c.index]=c.newColor;renderCell(c.index);updateCount();replayTimer=setTimeout(nextPixel,Math.max(12,70/replaySpeed))}else{replayStep++;const pct=Math.round(replayStep/replayActions.length*100);$("replayProgress").style.width=pct+"%";$("replayPercent").textContent=pct+"%";replayTimer=setTimeout(()=>schedule(token),Math.max(45,180/replaySpeed))}}nextPixel()}
+function startReplay(){if(replaying||!replayLog.length)return;finishStroke();replayActions=replayLog.map(a=>({type:a.type,changes:a.changes.map(c=>({...c}))}));replayStep=0;replaying=true;replayToken++;const token=replayToken;if(replayTimer!==null)clearTimeout(replayTimer);board=Array(TOTAL).fill(BLANK);renderBoard();$("replayProgress").style.width="0%";$("replayPercent").textContent="0%";$("replayLabel").textContent="REPLAYING ARTWORK";$("replayBtn").hidden=true;$("stopReplayBtn").hidden=false;controls();schedule(token)}
+$("replayBtn").addEventListener("click",startReplay);$("stopReplayBtn").addEventListener("click",()=>stopReplay(true));
+document.querySelectorAll(".speed").forEach(b=>b.addEventListener("click",()=>{replaySpeed=Number(b.dataset.speed);document.querySelectorAll(".speed").forEach(x=>x.classList.toggle("active",x===b));if(replaying){if(replayTimer!==null)clearTimeout(replayTimer);replayTimer=null;schedule(replayToken)}}));
+$("clearBtn").addEventListener("click",()=>{if(replaying)stopReplay(false);board=Array(TOTAL).fill(BLANK);undoStack=[];redoStack=[];replayLog=[];drawing=false;currentStroke=null;visited.clear();$("replayProgress").style.width="0%";$("replayPercent").textContent="0%";$("replayLabel").textContent="READY TO REPLAY";renderBoard();save();controls()});
+load();
+})();
